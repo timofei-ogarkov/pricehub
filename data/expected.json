@@ -1,0 +1,14 @@
+{
+  "rejected_total": 23,
+  "rejected_by_reason": {
+    "MISSING_SKU": 7,
+    "PRICE_NOT_NUMBER": 6,
+    "PRICE_NOT_POSITIVE": 4,
+    "DUPLICATE_SKU": 6
+  },
+  "unmatched_total": 11,
+  "changes_above_5_pct": 17,
+  "changes_above_15_pct": 6,
+  "new_products_per_supplier": 5,
+  "missing_products_per_supplier": 5
+}

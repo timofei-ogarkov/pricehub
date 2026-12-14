@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+  <h1>Вход</h1>
+  <p class="sub">Введите токен из файла .env (PRICEHUB_TOKEN).</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="token">Токен</label>
+    <input id="token" type="password" name="token" style="width:100%" autofocus required>
+    <p><button class="btn primary">Войти</button></p>
+  </form>
+</div>
+{% endblock %}

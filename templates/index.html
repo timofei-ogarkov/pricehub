@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set active = 'uploads' %}
+{% block content %}
+<h1>Загрузки прайсов</h1>
+<p class="sub">Загрузите прайс поставщика (CSV или XLSX). Отчёт откроется сразу после обработки.
+{% if pending %}<a href="/ui/changes?status=pending&min_pct=0">Ждут согласования: {{ pending }}</a>{% endif %}</p>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+<div class="card">
+  <form method="post" action="/ui/upload" enctype="multipart/form-data" class="row">
+    <div>
+      <label for="supplier_id">Поставщик</label>
+      <select id="supplier_id" name="supplier_id" required>
+        {% for sid, s in suppliers.items() %}<option value="{{ sid }}">{{ sid }} · {{ s.name }} ({{ s.default_currency }})</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="file">Файл</label>
+      <input id="file" type="file" name="file" accept=".csv,.xlsx" required>
+    </div>
+    <div><button class="btn primary">Загрузить</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>История</h2>
+  {% if uploads %}
+  <table>
+    <thead><tr><th>#</th><th>Когда</th><th>Поставщик</th><th>Файл</th><th>Откуда</th>
+      <th class="num">Принято</th><th class="num">Отклонено</th><th class="num">Без привязки</th><th>Согласование</th><th></th></tr></thead>
+    <tbody>
+    {% for u in uploads %}
+      <tr>
+        <td>{{ u.upload_id }}</td>
+        <td>{{ u.uploaded_at | localtime }}</td>
+        <td>{{ u.supplier_name }}</td>
+        <td>{{ u.filename }}{% if u.is_partial %} <span class="tag pending" title="{{ u.warning }}">неполный</span>{% endif %}</td>
+        <td><span class="tag">{{ u.source }}</span></td>
+        <td class="num">{{ u.accepted_count }}</td>
+        <td class="num">{{ u.rejected_count }}</td>
+        <td class="num">{{ u.unmatched_count }}</td>
+        <td>{% if u.pending %}<span class="tag pending">ждут: {{ u.pending }}</span>{% endif %}</td>
+        <td><a href="/ui/uploads/{{ u.upload_id }}">Отчёт</a> · <a href="/export/{{ u.upload_id }}.xlsx">XLSX</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Загрузок пока нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

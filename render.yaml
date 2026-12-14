@@ -1,0 +1,20 @@
+# Blueprint для Render (бесплатный тариф). Секреты задаются в панели Render, не здесь.
+services:
+  - type: web
+    name: pricehub
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PRICEHUB_TOKEN
+        sync: false
+      - key: PRICEHUB_LOAD_DEMO
+        value: "1"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ALLOWED_CHAT_IDS
+        sync: false
+      - key: TELEGRAM_NOTIFY_CHAT_ID
+        sync: false

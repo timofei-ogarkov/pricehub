@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set active = 'changes' %}
+{% block content %}
+<h1>Изменения цен</h1>
+<p class="sub">Изменения относительно прошлого прайса того же поставщика. Рост больше порога согласования ждёт решения.</p>
+<div class="card">
+  <form method="get" action="/ui/changes" class="row">
+    <div>
+      <label for="min_pct">Порог, % (по модулю больше)</label>
+      <input id="min_pct" type="number" step="0.5" min="0" name="min_pct" value="{{ '%g' % min_pct }}" style="width:110px">
+    </div>
+    <div>
+      <label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="" {{ 'selected' if not status }}>все</option>
+        <option value="pending" {{ 'selected' if status == 'pending' }}>ждут решения</option>
+        <option value="approved" {{ 'selected' if status == 'approved' }}>приняты</option>
+        <option value="rejected" {{ 'selected' if status == 'rejected' }}>отклонены</option>
+        <option value="info" {{ 'selected' if status == 'info' }}>к сведению</option>
+      </select>
+    </div>
+    <div><button class="btn primary">Показать</button></div>
+    <div class="muted" style="margin-left:auto">Найдено: {{ changes | length }}</div>
+  </form>
+</div>
+<div class="card">
+  {% if changes %}
+    {% set back = '/ui/changes?min_pct=%g&status=%s' % (min_pct, status) %}
+    {% include "_changes_table.html" %}
+  {% else %}<p class="muted">Нет изменений больше {{ '%g' % min_pct }}%.</p>{% endif %}
+</div>
+{% endblock %}

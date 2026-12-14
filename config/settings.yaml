@@ -1,0 +1,28 @@
+# Курсы: сколько рублей за единицу валюты. Меняются вручную раз в неделю.
+currency_rates:
+  RUB: 1
+  USD: 90.0
+  EUR: 98.0
+
+# Порог для отчёта: изменения цены больше этого процента попадают в отчёт
+report_threshold_pct: 5
+# Рост цены больше этого процента требует согласования в боте
+approval_threshold_pct: 15
+
+# Если в прайсе меньше этой доли товаров из прошлого полного прайса, он считается неполным:
+# изменения по нему считаются, но базой для следующего сравнения и для "лучшего поставщика" он не становится.
+partial_threshold_pct: 50
+
+max_upload_mb: 5
+timezone: Europe/Moscow
+
+# Поставщики. default_currency берётся, если в прайсе нет колонки валюты.
+suppliers:
+  S1: {name: "ТексЛайн", default_currency: RUB}
+  S2: {name: "Кожгалантерея Опт", default_currency: RUB}
+  S3: {name: "Milano Pelle", default_currency: EUR}
+  S4: {name: "Asia Bags Trading", default_currency: USD}
+
+seed:
+  catalog: data/catalog.csv
+  supplier_sku_map: data/supplier_sku_map.csv

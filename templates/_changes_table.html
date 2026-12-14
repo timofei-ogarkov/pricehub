@@ -1,0 +1,31 @@
+<table>
+  <thead><tr><th>Товар</th><th>Поставщик</th><th class="num">Было, ₽</th><th class="num">Стало, ₽</th>
+    <th class="num">Изменение</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  {% for c in changes %}
+    <tr>
+      <td>{{ c.product_id }} · {{ c.product_name }}<br><span class="muted">арт. {{ c.supplier_sku }}</span></td>
+      <td>{{ c.supplier_name }}<br><span class="muted"><a href="/ui/uploads/{{ c.upload_id }}">загрузка #{{ c.upload_id }}</a></span></td>
+      <td class="num">{{ c.old_price_rub | rub }}</td>
+      <td class="num">{{ c.new_price_rub | rub }}</td>
+      <td class="num {{ 'up' if c.change_pct > 0 else 'down' }}">{{ '%+.1f' % c.change_pct }}%</td>
+      <td>
+        {% if c.status == 'pending' %}<span class="tag pending">ждёт решения</span>
+        {% elif c.status == 'approved' %}<span class="tag approved">принято</span>
+        {% elif c.status == 'rejected' %}<span class="tag rejected">отклонено</span>
+        {% else %}<span class="tag">к сведению</span>{% endif %}
+        {% if c.decided_at %}<br><span class="muted">{{ c.decided_by }}, {{ c.decided_at | localtime }}</span>{% endif %}
+      </td>
+      <td>
+        {% if c.status == 'pending' %}
+        <form class="inline" method="post" action="/ui/approvals/{{ c.change_id }}">
+          <input type="hidden" name="back" value="{{ back }}">
+          <button class="btn small ok" name="decision" value="approve">Принять</button>
+          <button class="btn small bad" name="decision" value="reject">Отклонить</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

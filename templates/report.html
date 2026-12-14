@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set active = 'uploads' %}
+{% block title %}Загрузка #{{ r.upload_id }} · PriceHub{% endblock %}
+{% block content %}
+<h1>Загрузка #{{ r.upload_id }}: {{ r.supplier_name }}</h1>
+<p class="sub">{{ r.filename }} · {{ r.uploaded_at | localtime }} · источник: {{ r.source }}
+  {% if r.prev_upload_id %}· сравнение с <a href="/ui/uploads/{{ r.prev_upload_id }}">загрузкой #{{ r.prev_upload_id }}</a>{% else %}· первый прайс поставщика, сравнивать не с чем{% endif %}
+  · <a class="btn small" href="/export/{{ r.upload_id }}.xlsx">Скачать XLSX</a></p>
+
+{% if r.warning %}<div class="alert">{{ r.warning }}</div>{% endif %}
+<div class="kpis">
+  <div class="kpi"><b>{{ r.total_rows }}</b><span>строк в файле</span></div>
+  <div class="kpi"><b>{{ r.accepted_count }}</b><span>принято</span></div>
+  <div class="kpi"><b>{{ r.rejected_count }}</b><span>отклонено</span></div>
+  <div class="kpi"><b>{{ r.unmatched_count }}</b><span>нет в таблице соответствий</span></div>
+  <div class="kpi"><b>{{ r.changes | length }}</b><span>изменений больше {{ '%g' % r.threshold_pct }}%</span></div>
+  <div class="kpi"><b>{{ r.pending_approvals }}</b><span>ждут согласования</span></div>
+</div>
+
+<div class="card">
+  <h2>Изменения цены больше {{ '%g' % r.threshold_pct }}%</h2>
+  {% if r.changes %}
+    {% set changes = r.changes %}{% set back = '/ui/uploads/%d' % r.upload_id %}
+    {% include "_changes_table.html" %}
+  {% elif r.prev_upload_id %}<p class="muted">Крупных изменений нет.</p>
+  {% else %}<p class="muted">Это первый прайс поставщика.</p>{% endif %}
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Отклонённые строки</h2>
+    {% if rejected %}
+    <table>
+      <thead><tr><th class="num">Строка</th><th>Причина</th><th>Артикул</th><th>Цена в файле</th></tr></thead>
+      <tbody>{% for x in rejected %}
+        <tr><td class="num">{{ x.row_num }}</td><td>{{ r.reason_text.get(x.reason_code, x.reason_code) }}<br><span class="muted">{{ x.reason_code }}</span></td>
+          <td>{{ x.raw_sku or '—' }}</td><td>{{ x.raw_price }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">Все строки приняты.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Артикулы без привязки к каталогу</h2>
+    {% if r.unmatched %}
+    <table>
+      <thead><tr><th class="num">Строка</th><th>Артикул</th><th class="num">Цена, ₽</th></tr></thead>
+      <tbody>{% for u in r.unmatched %}
+        <tr><td class="num">{{ u.row_num }}</td><td>{{ u.supplier_sku }}</td><td class="num">{{ u.price_rub | rub }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <p class="muted">Добавьте их в data/supplier_sku_map.csv, чтобы они попали в сравнение.</p>
+    {% else %}<p class="muted">Все артикулы сопоставлены.</p>{% endif %}
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Новые товары ({{ r.new_products | length }})</h2>
+    {% if r.new_products %}<table><tbody>{% for p in r.new_products %}
+      <tr><td>{{ p.product_id }} · {{ p.product_name }}</td><td class="num">{{ p.price_rub | rub }} ₽</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Нет.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Пропали из прайса ({{ r.missing_products | length }})</h2>
+    {% if r.missing_products %}<table><tbody>{% for p in r.missing_products %}
+      <tr><td>{{ p.product_id }} · {{ p.product_name }}</td><td class="num">было {{ p.last_price_rub | rub }} ₽</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Нет.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Лучший поставщик по товарам этого прайса</h2>
+  <details>
+    <summary>Показать {{ r.best_suppliers | length }} товаров</summary>
+    <table>
+      <thead><tr><th>Товар</th><th>Лучший поставщик</th><th class="num">Цена, ₽</th><th class="num">Предложений</th></tr></thead>
+      <tbody>{% for b in r.best_suppliers %}
+        <tr><td>{{ b.product_id }} · {{ b.product_name }}</td>
+          <td>{% if b.best_supplier_id == r.supplier_id %}<b>{{ b.best_supplier_name }}</b>{% else %}{{ b.best_supplier_name }}{% endif %}</td>
+          <td class="num">{{ b.best_price_rub | rub }}</td><td class="num">{{ b.offers }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </details>
+  <p class="muted">Сравниваются последние прайсы всех поставщиков в рублях. Предложения с отклонённым ростом цены не учитываются.</p>
+</div>
+
+{% if r.ignored_columns %}
+<p class="muted">Колонки, которые не распознаны и пропущены: {{ r.ignored_columns | join(', ') }}.
+  Распознаны: {% for k, v in r.column_map.items() %}{{ v }} → {{ k }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+{% endif %}
+{% endblock %}
